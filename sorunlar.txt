@@ -1,0 +1,34 @@
+Desktop uygulaması:
+Verileri tabloları her seferinde googlesheet den çekmesi uygulamayı yavaşlatıyor. Tabloları yerele indirip ordan okusun. 
+İlk kullanımda tabloların tamamını yerele indirsin. Ayda bir akra planda otomatik güncellesme yapsın. 
+Verileri Güncelle butonu koyalım istenildiği zaman güncellensin.
+Tabloların çoğu çok nadir değişir. Ancak VARDIYA_KAYIT tablosu belki hergün yeni kayıt alır. Sacede Bu tablo için Yenile butonu olsun. 
+Tablolarda admin değişiklik yapıtığı zaman hemen googlesheete yazsın.
+
+googlesheet deki PersonelListesi, MESAI ve VARDIYA_KAYIT tablolarında küçük bir değişiklik yaptım. mesai_id alanı ekledim. Tablolar klasöründe ekran görüntüsü var. İstersen Googlesheet den kotrol et.
+
+PersonelListesi tablosunda seçili olan mesai_id VARDIYA_KAYIT tablosuna yamsımalı. Android uygulamasında kayıt ekranında bilgi olarak görünsün. 
+
+Dilekçeler Ekranında bir hata mesajı var. Klasörleri göstermiyor.
+
+Arayüzde sorunlar var: Ekranlar/Desktop klasöründe ekran görüntüleri var.
+1. Sol menünün altında yatay kaydırma çubuğu var. Gereksiz. Düzeltelim, ne yapıması gerekli ise yapalım.
+2. Uygulama başlığı görünmüyor.
+3. Dashboard ekranında grafik alanının altında tarih belirten (01.03, 02.03, ...) yazıları 90 derece döndürelim daha az ye kaplar. 
+4. Açılır Liste öğelerinin sağ tarafında aşağı dopru küçük bir ok olsa açılır liste olduğunu göstermek için. 
+5. Vardiya kayıt tablo ekranı botonlar ve arama öğesi üstüste binmiş.
+6. Genel olarak benzeri butonların yerleşimini düzeltelim. 
+7. Hafta tatili tablosundaki True ve False yazıları yerine googlesheet deki checkbox kullanamazmıyız. İşaretli: True, Boş: False.
+8. Ayarla ekranında butonların yazıları okunmuyor. kırmızı daire/elips içine alarak işaretledim. 
+	-İleri Ayar (Admin Şifresi Gerekli) İleri Ayar ifadesini daha doğru bir şey ile değiştirelim. "Veri Tabanı Ayarları"
+	-Kaydet
+	-Şifre değiştireli
+9. Admin Şifre Değiştir alanında Kullanıcı Adı, Yeni şifre, Tekrar yazıları tam görünmüyor.
+
+
+Android uygulaması:
+
+1. PersonelListesi tablosundaki mesai_id. Android uygulamasında kayıt ekranında seçili olan kişi için bilgi olarak görünsün. 
+2. İzin dilekçesi ekranındaki Açıklama İzin Dilekçesi PDF ine ve WhatsApp mesajına yansıyor değil mi? Başka yerde kullanılmasına gerek yok.
+3. Ayarlar ekranından Yetkili Kişi İle İletişime Geç özelliğini kaldırmışsın. Bunu Hakkında Açılır pencere) özelliği ekleyip oraya koyabiliriz. Hakkında yazısı (uygulama kullanma talimatı basitçe herkesin anlayacağı şekilde) ve Telif ve Lisans ile ilgili kısa bir yazı. 
+4. Açılır listelerin görünümleri biraz vasat olmuş Ekranlar/Android klasöründe ekran görüntüsü var daha profesyonel ve modern bir görünüm olmalı.

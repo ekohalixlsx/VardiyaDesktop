@@ -1,0 +1,143 @@
+# Sorunlar.txt — Kapsamlı Düzeltme Planı
+
+Her iki uygulama (VardiyaDesktop v1.0.0 → v1.1.0, VardiyaTakipPro v1.2.0 → v1.3.0) için `sorunlar.txt`'deki tüm maddelerin düzeltilmesi ve GitHub'a gönderilmesi.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Versiyon Numaraları:**
+> - **VardiyaDesktop:** `1.0.0` → `1.1.0` (büyük UI iyileştirme + yerel cache sistemi)
+> - **VardiyaTakipPro (Android):** `1.2.0` → `1.3.0` (mesai_id entegrasyonu, Hakkında diyaloğu, açılır liste modernizasyonu)
+> - Android'de `versionCode` 3 → 4 olacak
+> 
+> Versiyon numaralarını onaylıyor musunuz?
+
+> [!WARNING]
+> **Dilekçeler Ekranı Hatası:** Bu hata Google Apps Script tarafında Drive izinleri eksik olmasından kaynaklanıyor (`DriveApp.getFoldersByName` izin hatası). Desktop kodunda yapılacak iyileştirme: hatayı daha anlaşılır şekilde göstermek ve kullanıcıya yol göstermek. **Asıl düzeltme Google Apps Script izinlerinin Script editöründen güncellenmesi gerekiyor.** Bunu biliyor musunuz?
+
+> [!IMPORTANT]
+> **VardiyaDesktop Git Reposu:** VardiyaDesktop şu anda kendi git reposu yok — `C:\projects` altında bir üst repoya bağlı. GitHub'a göndermeden önce `c:\projects\VardiyaDesktop` içinde ayrı bir git reposu oluşturulmalı mı? Yoksa mevcut yapıyı mı kullanacağız?
+
+---
+
+## Bölüm 1: VardiyaDesktop Düzeltmeleri
+
+### 1.1 UI Düzeltmeleri (Ayarlar, Sidebar, Tablo, Dashboard)
+
+#### [MODIFY] [theme.py](file:///c:/projects/VardiyaDesktop/ui/styles/theme.py)
+- **Sorun 1 (Yatay scrollbar):** `#sidebar_list` QSS'ine `QListWidget` horizontal scrollbar gizleme eklenmeli
+- **Sorun 4 (ComboBox ok):** `QComboBox::drop-down` kısmına aşağı ok görseli eklenmeli (`▼` unicode karakter veya SVG)
+- **Sorun 8 (Buton yazı renkleri):** `#btn_warning` ve `#btn_accent` text color'ın okunabilir olduğundan emin ol, gerekirse kontrast artır
+
+#### [MODIFY] [main_window.py](file:///c:/projects/VardiyaDesktop/ui/main_window.py)
+- **Sorun 1 (Yatay scrollbar):** `self.nav_list` için `setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)` eklenmeli
+- **Sorun 2 (Uygulama başlığı):** Logo alanında `lbl_app_name` yazı boyutu sidebar genişliğine göre clipping yapıyor — `setWordWrap(True)` + font boyutu ayarlanmalı, sidebar genişliği kontrol edilmeli
+- **Sorun 8.a:** "İleri Ayarlar" butonu yazısı → `"🔒  Veri Tabanı Ayarları (Admin Şifresi Gerekir)"`
+- **Sorun 8.b (Kaydet butonu):** `btn_save_company` ve `btn_change_pass` butonlarında `color: white` eksik olabilir — QSS ile ensure edilmeli
+- **Sorun 9 (Admin şifre alanı etiketleri):** `QFormLayout` label genişliği dar kalıyor — `form3.setLabelAlignment(Qt.AlignmentFlag.AlignRight)` ve minimum label width set edilmeli; veya label'ları `addRow("Kullanıcı Adı:", self.txt_new_username)` yerine açık widget olarak ekleyelim
+
+#### [MODIFY] [charts.py](file:///c:/projects/VardiyaDesktop/ui/dashboard/charts.py)
+- **Sorun 3 (Grafik tarih etiketleri):** `paintEvent()` içindeki etiket çizimi 90° döndürülecek — `painter.save()` → `painter.translate()` → `painter.rotate(-90)` → `drawText()` → `painter.restore()` + `pad_b` artırılmalı (50 → 80)
+
+#### [MODIFY] [table_view.py](file:///c:/projects/VardiyaDesktop/ui/table_manager/table_view.py)
+- **Sorun 5 (Buton/arama üst üste binme):** Toolbar'daki layout `QHBoxLayout` — butonlar dar ekranda sığmıyor. Çözüm: toolbar'ı iki satıra böl veya butonlara `setMinimumWidth()` ve `setSizePolicy(QSizePolicy.Policy.Minimum)` ekle, arama kutusunu daralt
+- **Sorun 6 (Buton yerleşimi):** Genel buton sizing tutarlılığı
+- **Sorun 7 (HAFTA_TATILI checkbox):** `_on_sheet_data_loaded()` içinde `HAFTA_TATILI` tablosu için "secim" sütunundaki `TRUE`/`FALSE` değerlerini `QCheckBox` widget'ına dönüştürmeli
+
+---
+
+### 1.2 Dilekçeler Ekranı Hata İyileştirmesi
+
+#### [MODIFY] [pdf_file_view.py](file:///c:/projects/VardiyaDesktop/ui/pdf_manager/pdf_file_view.py)
+- **Sorun 12:** `_on_error()` metodunda hatayı daha açıklayıcı göster. Drive API izin hatası olduğunda kullanıcıya "Google Apps Script izinlerini güncelleyin" mesajı ver
+- Hata durumunda klasör listesinin boş olduğunu gösterecek fallback UI ekle
+
+---
+
+### 1.3 Versiyon Güncelleme
+
+#### [MODIFY] [config.py](file:///c:/projects/VardiyaDesktop/config.py)
+- `APP_VERSION = "1.0.0"` → `"1.1.0"`
+
+#### [MODIFY] [setup.iss](file:///c:/projects/VardiyaDesktop/setup.iss)
+- `#define AppVersion "1.0.0"` → `"1.1.0"`
+
+---
+
+## Bölüm 2: VardiyaTakipPro (Android) Düzeltmeleri
+
+### 2.1 mesai_id Entegrasyonu
+
+#### [MODIFY] [ApiService.kt](file:///c:/projects/VardiyaTakipPro/app/src/main/java/com/ekomak/vardiyatakippro/ApiService.kt)
+- **Sorun 10, Android-1:** `getPersonnelList()` fonksiyonunda `mesai_id` alanını da parse edip map'e ekle
+- Cache'ten okurken de bu alanı dahil et
+
+#### [MODIFY] [MainActivity.kt](file:///c:/projects/VardiyaTakipPro/app/src/main/java/com/ekomak/vardiyatakippro/MainActivity.kt)
+- **Android-1:** `EntryScreen()` kayıt ekranında seçili personelin `mesai_id` bilgisini info olarak göster (küçük bir `Card` veya `Text` widget ile)
+- **Android-3:** Ayarlar ekranına `"ℹ️ Hakkında"` butonu ekle → `AlertDialog` açsın:
+  - Uygulama adı, versiyonu
+  - Basit kullanım talimatı (2-3 madde)
+  - Telif: "Developed by İlyas YEŞİL © 2026 — Green Labs Development Technology"
+  - "Yetkili Kişi İle İletişime Geç" linki bu diyalog içinde olsun
+- **Android-4:** Açılır listelerin (ExposedDropdownMenu) görünümünü modernize et:
+  - Her dropdown item'a sol tarafa ikon ekle
+  - Seçili item'ı farklı renkle vurgula
+  - Container shape ve padding iyileştirmesi
+  - Dropdown menü arka planına hafif shadow ve rounded corner ekle
+
+### 2.2 İzin Dilekçesi Açıklama Kontrolü (Android-2)
+
+> [!NOTE]
+> Kod incelemesinde `aciklama` alanının hem PDF'e (`PdfGenerator.generateIzinDilekcesi`) hem de WhatsApp mesajına yansımadığı görüldü. WhatsApp mesaj şablonuna `aciklama` alanı eklenmeli mi? Şu anki WhatsApp mesajında açıklama yok.
+
+### 2.3 Versiyon Güncelleme
+
+#### [MODIFY] [build.gradle.kts](file:///c:/projects/VardiyaTakipPro/app/build.gradle.kts)
+- `versionCode = 3` → `4`
+- `versionName = "1.2.0"` → `"1.3.0"`
+
+#### [MODIFY] [MainActivity.kt](file:///c:/projects/VardiyaTakipPro/app/src/main/java/com/ekomak/vardiyatakippro/MainActivity.kt)
+- Ayarlar ekranındaki `"Vardiya Takip v1.1.0"` → `"Vardiya Takip v1.3.0"` (zaten tutarsız, build.gradle ile eşitlenmeli)
+
+---
+
+## Bölüm 3: GitHub'a Gönderim
+
+### VardiyaTakipPro (Mevcut Repo)
+- Remote: `https://github.com/ekohalixlsx/VardiyaTakipPro.git`
+- `.gitignore` güncelle: gereksiz log dosyalarını (`hs_err_*.log`, `replay_*.log`, `build_errors*.txt`) ekle
+- `git add -A` → `git commit -m "v1.3.0: mesai_id entegrasyonu, Hakkında diyaloğu, dropdown modernizasyonu"` → `git push`
+
+### VardiyaDesktop (Yeni Repo Gerekli?)
+- Şu an `c:\projects\.git` altında bir üst reponun parçası
+- **Seçenek A:** `c:\projects\VardiyaDesktop` içinde yeni git reposu oluştur + GitHub'da `ekohalixlsx/VardiyaDesktop` repository yarat → push
+- **Seçenek B:** Mevcut üst repo'dan push et
+- `.gitignore` oluştur: `__pycache__/`, `dist/`, `build/`, `.venv/`, `*.spec`, `installer/` vb.
+
+---
+
+## Open Questions
+
+> [!IMPORTANT]
+> 1. **VardiyaDesktop için GitHub reposu var mı?** Yoksa `ekohalixlsx/VardiyaDesktop` adında yeni bir repo oluşturmanız gerekiyor. Repo adı ne olsun?
+> 2. **Dilekçeler ekranı:** Google Apps Script izinleri güncellenmiş mi? Desktop tarafında sadece hata mesajını iyileştirebiliriz, asıl fix Script editöründe yapılmalı.
+> 3. **WhatsApp mesajına açıklama eklensin mi?** (İzin dilekçesi gönderirken)
+> 4. **Versiyon numaraları (Desktop 1.1.0, Android 1.3.0) uygun mu?**
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- Desktop: `python main.py` çalıştırarak UI düzeltmelerini görsel doğrulama
+- Android: `./gradlew assembleDebug` ile build doğrulaması
+
+### Manual Verification
+- Desktop sidebar'da yatay scrollbar olmamalı
+- Dashboard grafiğinde tarih etiketleri 90° döndürülmüş olmalı
+- Ayarlar ekranında tüm buton yazıları okunabilir olmalı
+- HAFTA_TATILI tablosunda checkbox gösterimi çalışmalı
+- Tablo toolbar'ında butonlar üst üste binmemeli
+- Android açılır listeler modern görünümlü olmalı
+- Her iki uygulamanın versiyon numaraları güncellenmiş olmalı
+- Her iki proje GitHub'a push edilmiş olmalı
